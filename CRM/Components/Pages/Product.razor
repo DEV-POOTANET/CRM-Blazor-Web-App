@@ -1,0 +1,169 @@
+﻿@page "/product"
+@inherits CRM.Pages.ProductBase
+@rendermode InteractiveServer
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-primary mb-1">
+                <i class="fas fa-box-open me-2"></i>Product Management
+            </h2>
+        </div>
+        <button @onclick="NewProduct" class="btn btn-primary btn-lg shadow-sm">
+            <i class="fas fa-plus me-2"></i>Add New Product
+        </button>
+    </div>
+
+    @if (showForm)
+    {
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-12 col-xl-12">
+                <div class="card border-0 shadow-lg">
+                    <div class="card-header bg-gradient-primary text-white py-3">
+                        <h5 class="card-title mb-0">
+                            <i class="fas @((product.ProductId == 0) ? "fa-box-open" : "fa-edit") me-2"></i>
+                            @((product.ProductId == 0) ? "Add New Product" : "Edit Product")
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <form>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-box text-primary me-1"></i>Product Name *
+                                    </label>
+                                    <input type="text" class="form-control form-control-lg" 
+                                           @bind="product.Name" placeholder="Enter product name" required />
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-tags text-primary me-1"></i>Category
+                                    </label>
+                                    <input type="text" class="form-control form-control-lg" 
+                                           @bind="product.Category" placeholder="Enter product category (e.g., Software, Service)" />
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-dollar-sign text-primary me-1"></i>Price *
+                                    </label>
+                                    <input type="number" step="0.01" class="form-control form-control-lg" 
+                                           @bind="product.Price" placeholder="Enter price" required />
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">
+                                    <i class="fas fa-file-alt text-primary me-1"></i>Description
+                                </label>
+                                <textarea class="form-control" rows="4" @bind="product.Description" 
+                                         placeholder="Enter product description (e.g., software features or service details)"></textarea>
+                            </div>
+
+                            <div class="d-flex gap-2 justify-content-end">
+                                <button type="button" class="btn btn-outline-secondary btn-lg px-4" @onclick="HideForm">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </button>
+                                <button type="button" class="btn btn-success btn-lg px-4" @onclick="SaveProduct">
+                                    <i class="fas fa-save me-2"></i>
+                                    @((product.ProductId == 0) ? "Save Product" : "Update Product")
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-light py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 text-dark">
+                    <i class="fas fa-list me-2"></i>Product List 
+                    <span class="badge bg-primary ms-2">@(Products?.Count ?? 0) products</span>
+                </h6>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            @if (Products == null || Products.Count == 0)
+            {
+                <div class="text-center py-5">
+                    <div class="mb-3">
+                        <i class="fas fa-box-open text-muted" style="font-size: 4rem;"></i>
+                    </div>
+                    <h5 class="text-muted mb-2">No Products Found</h5>
+                    <p class="text-muted">Start by adding your first product</p>
+                    <button @onclick="NewProduct" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Add First Product
+                    </button>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th class="text-center" style="width: 80px;">ID</th>
+                                <th><i class="fas fa-box me-1"></i>Name</th>
+                                <th><i class="fas fa-tags me-1"></i>Category</th>
+                                <th><i class="fas fa-dollar-sign me-1"></i>Price</th>
+                                <th><i class="fas fa-file-alt me-1"></i>Description</th>
+                                <th class="text-center" style="width: 140px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in Products)
+                            {
+                                <tr>
+                                    <td class="text-center fw-semibold">@p.ProductId</td>
+                                    <td class="fw-semibold text-dark">@p.Name</td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(p.Category))
+                                        {
+                                            <span class="badge bg-secondary">@p.Category</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>@p.Price.ToString("C")</td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(p.Description))
+                                        {
+                                            <span title="@p.Description">
+                                                @(p.Description.Length > 30 ? p.Description.Substring(0, 30) + "..." : p.Description)
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            <button class="btn btn-sm btn-outline-warning" 
+                                                    @onclick="() => EditProduct(p)"
+                                                    title="Edit Product">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger" 
+                                                    @onclick="() => DeleteProduct(p.ProductId)"
+                                                    title="Delete Product">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

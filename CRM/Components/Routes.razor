@@ -1,0 +1,35 @@
+﻿@using CRM.Components.Pages 
+@using CRM.Services     
+@inject UserStateService UserState
+@implements IDisposable
+
+@if (UserState.IsLoggedIn)
+{
+    // ถ้า Login แล้ว ให้แสดงผลแอปพลิเคชันปกติ
+    <Router AppAssembly="typeof(Program).Assembly">
+        <Found Context="routeData">
+            <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+            <FocusOnNavigate RouteData="routeData" Selector="h1" />
+        </Found>
+    </Router>
+}
+else
+{
+    // ถ้ายังไม่ Login ให้แสดงหน้า LoginPage
+    <LoginPage />
+}
+
+
+@code {
+    // ลงทะเบียนเพื่อรับการแจ้งเตือนเมื่อสถานะ Login เปลี่ยน
+    protected override void OnInitialized()
+    {
+        UserState.OnChange += StateHasChanged;
+    }
+
+    // ยกเลิกการลงทะเบียนเพื่อป้องกัน Memory Leak
+    public void Dispose()
+    {
+        UserState.OnChange -= StateHasChanged;
+    }
+}

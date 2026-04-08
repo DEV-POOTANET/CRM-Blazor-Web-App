@@ -1,0 +1,255 @@
+﻿@page "/employee"
+@inherits CRM.Pages.EmployeeBase
+@rendermode InteractiveServer
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-primary mb-1">
+                <i class="fas fa-user-tie me-2"></i>Employee Management
+            </h2>
+            <p class="text-muted mb-0">Manage your company employees</p>
+        </div>
+        <button @onclick="NewEmployee" class="btn btn-primary btn-lg shadow-sm">
+            <i class="fas fa-user-plus me-2"></i>Add New Employee
+        </button>
+    </div>
+
+    @if (showForm)
+    {
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-12 col-xl-12">
+                <div class="card border-0 shadow-lg">
+                    <div class="card-header bg-gradient-primary text-white py-3">
+                        <h5 class="card-title mb-0">
+                            <i class="fas @((employee.EmployeeId == 0) ? "fa-user-plus" : "fa-user-edit") me-2"></i>
+                            @((employee.EmployeeId == 0) ? "Add New Employee" : "Edit Employee")
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <form>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-user text-primary me-1"></i>Full Name *
+                                    </label>
+                                    <input type="text" class="form-control form-control-lg @(GetValidationClass("Name"))" 
+                                           @bind="employee.Name" placeholder="Enter employee name" />
+                                    @if (validationErrors.ContainsKey("Name"))
+                                    {
+                                        <div class="invalid-feedback d-block">@validationErrors["Name"]</div>
+                                    }
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-envelope text-primary me-1"></i>Email Address *
+                                    </label>
+                                    <input type="email" class="form-control form-control-lg @(GetValidationClass("Email"))" 
+                                           @bind="employee.Email" placeholder="Enter email address" />
+                                    @if (validationErrors.ContainsKey("Email"))
+                                    {
+                                        <div class="invalid-feedback d-block">@validationErrors["Email"]</div>
+                                    }
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-phone text-primary me-1"></i>Phone Number
+                                    </label>
+                                    <input type="tel" class="form-control form-control-lg @(GetValidationClass("Phone"))" 
+                                           @bind="employee.Phone" placeholder="Enter phone number" />
+                                    @if (validationErrors.ContainsKey("Phone"))
+                                    {
+                                        <div class="invalid-feedback d-block">@validationErrors["Phone"]</div>
+                                    }
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-briefcase text-primary me-1"></i>Role *
+                                    </label>
+                                    <select class="form-select form-select-lg @(GetValidationClass("Role"))" @bind="employee.Role">
+                                        <option value="">Select a role</option>
+                                        @foreach (var role in CRM.Model.EmployeeRoles.Roles)
+                                        {
+                                            <option value="@role">@role</option>
+                                        }
+                                    </select>
+                                    @if (validationErrors.ContainsKey("Role"))
+                                    {
+                                        <div class="invalid-feedback d-block">@validationErrors["Role"]</div>
+                                    }
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-user-circle text-primary me-1"></i>Username *
+                                    </label>
+                                    <input type="text" class="form-control form-control-lg @(GetValidationClass("Username"))" 
+                                           @bind="employee.Username" placeholder="Enter username" />
+                                    @if (validationErrors.ContainsKey("Username"))
+                                    {
+                                        <div class="invalid-feedback d-block">@validationErrors["Username"]</div>
+                                    }
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-lock text-primary me-1"></i>Password *
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="@(showPassword ? "text" : "password")" 
+                                               class="form-control form-control-lg @(GetValidationClass("Password"))" 
+                                               @bind="employee.Password" placeholder="Enter password" />
+                                        <button type="button" class="btn btn-outline-secondary" @onclick="TogglePasswordVisibility">
+                                            <i class="fas @(showPassword ? "fa-eye-slash" : "fa-eye")"></i>
+                                        </button>
+                                    </div>
+                                    @if (validationErrors.ContainsKey("Password"))
+                                    {
+                                        <div class="invalid-feedback d-block">@validationErrors["Password"]</div>
+                                    }
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-lock text-primary me-1"></i>Confirm Password *
+                                    </label>
+                                    <input type="@(showPassword ? "text" : "password")" 
+                                           class="form-control form-control-lg @(GetValidationClass("ConfirmPassword"))" 
+                                           @bind="employee.ConfirmPassword" placeholder="Confirm password" />
+                                    @if (validationErrors.ContainsKey("ConfirmPassword"))
+                                    {
+                                        <div class="invalid-feedback d-block">@validationErrors["ConfirmPassword"]</div>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2 justify-content-end">
+                                <button type="button" class="btn btn-outline-secondary btn-lg px-4" @onclick="HideForm">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </button>
+                                <button type="button" class="btn btn-success btn-lg px-4" @onclick="SaveEmployee">
+                                    <i class="fas fa-save me-2"></i>
+                                    @((employee.EmployeeId == 0) ? "Save Employee" : "Update Employee")
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-light py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 text-dark">
+                    <i class="fas fa-list me-2"></i>Employee List 
+                    <span class="badge bg-primary ms-2">@(Employees?.Count ?? 0) employees</span>
+                </h6>
+                <div class="d-flex gap-2">
+                    <input type="text" class="form-control form-control-sm" 
+                           placeholder="Search employees..." @bind="searchTerm" @onkeyup="FilterEmployees" 
+                           style="width: 200px;">
+                    @* <select class="form-select form-select-sm" @bind="roleFilter"   *@
+                    @*         style="width: 150px;"> *@
+                    @*     <option value="">All Roles</option> *@
+                    @*     @foreach (var role in CRM.Model.EmployeeRoles.Roles) *@
+                    @*     { *@
+                    @*         <option value="@role">@role</option> *@
+                    @*     } *@
+                    @* </select> *@
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            @if (FilteredEmployees == null || FilteredEmployees.Count == 0)
+            {
+                <div class="text-center py-5">
+                    <div class="mb-3">
+                        <i class="fas fa-user-tie text-muted" style="font-size: 4rem;"></i>
+                    </div>
+                    <h5 class="text-muted mb-2">No Employees Found</h5>
+                    <p class="text-muted">
+                        @if (!string.IsNullOrEmpty(searchTerm) || !string.IsNullOrEmpty(roleFilter))
+                        {
+                            <text>No employees match your search criteria</text>
+                        }
+                        else
+                        {
+                            <text>Start by adding your first employee</text>
+                        }
+                    </p>
+                    @if (string.IsNullOrEmpty(searchTerm) && string.IsNullOrEmpty(roleFilter))
+                    {
+                        <button @onclick="NewEmployee" class="btn btn-primary">
+                            <i class="fas fa-user-plus me-2"></i>Add First Employee
+                        </button>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th class="text-center" style="width: 80px;">ID</th>
+                                <th><i class="fas fa-user me-1"></i>Name</th>
+                                <th><i class="fas fa-envelope me-1"></i>Email</th>
+                                <th><i class="fas fa-phone me-1"></i>Phone</th>
+                                <th><i class="fas fa-briefcase me-1"></i>Role</th>
+                                <th><i class="fas fa-user-circle me-1"></i>Username</th>
+                                <th class="text-center" style="width: 140px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var emp in FilteredEmployees)
+                            {
+                                <tr>
+                                    <td class="text-center fw-semibold">@emp.EmployeeId</td>
+                                    <td class="fw-semibold text-dark">@emp.Name</td>
+                                    <td>
+                                        <a href="mailto:@emp.Email" class="text-decoration-none">@emp.Email</a>
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(emp.Phone))
+                                        {
+                                            <a href="tel:@emp.Phone" class="text-decoration-none">@emp.Phone</a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">@emp.Role</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">@emp.Username</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            <button class="btn btn-sm btn-outline-warning" 
+                                                    @onclick="() => EditEmployee(emp)"
+                                                    title="Edit Employee">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger" 
+                                                    @onclick="() => DeleteEmployee(emp.EmployeeId)"
+                                                    title="Delete Employee">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
